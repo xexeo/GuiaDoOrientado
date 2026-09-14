@@ -79,10 +79,7 @@
 \stepcounter{chapter}
 \printindex
 \chapter{Lista de URLs citadas}
-  \immediate\closeout\urllistfile
-  \begin{itemize}
-  \input{urllist.aux}    
-  \end{itemize}
+\theurllist
 \part{Apêndices}
 \renewcommand{\chapapp}{Apêndice}
 \renewcommand{\thechapter}{\Alph{chapter}}

@@ -340,17 +340,18 @@ style=ext-authoryear-comp
 % para poder usar url
 \usepackage{url,xurl}
 \usepackage[hidelinks]{hyperref}
+%-------
 
 % lista de URLS
 \newwrite\urllistfile
 \immediate\openout\urllistfile=urllist.aux
 
-\let\oldurl\url
-\renewcommand{\url}[1]{\myurl{#1}}
+%\let\oldurl\url
+%\renewcommand{\url}[1]{\myurl{#1}}
 \newcommand{\expurl}[2]{\myeurl{#1}{#2}}
 
 \newcommand{\myurl}[1]{%
-  \oldurl{#1}%
+  \url{#1}%
   \begingroup
     \edef\tempurl{#1}%
     \immediate\write\urllistfile{\noexpand\urllistentry{\tempurl}}%
@@ -358,20 +359,54 @@ style=ext-authoryear-comp
 }
 
 \newcommand{\myeurl}[2]{%
-  \oldurl{#1}%
+  \url{#1}%
   \begingroup
     \edef\tempurl{#1}%
     \immediate\write\urllistfile{\noexpand\eurllistentry{\tempurl}{#2}}%
   \endgroup
 }
 
-\newcommand{\urllistentry}[1]{\item \oldurl{#1}}
-\newcommand{\eurllistentry}[2]{\item \textbf{#2}: \oldurl{#1}}
 
-\newcommand{\listofurls}{%
-  \immediate\closeout\urllistfile
+
+
+
+\newcommand{\urllistentry}[1]{\item \url{#1}}
+
+%%%%
+%%%% ISSO É LEGAL! Ordena as entradas
+%%%%
+
+\usepackage{datatool}       % <— pacote que faz a ordenação
+ \usepackage{xparse} 
+%-------------------------------------------------------------
+% Ambiente alphaitemize
+%--------------------------
+\newenvironment{alphaitemize}{%
+  % cria (ou zera) o banco de dados ‘alphalst’
+  \DTLifdbexists{alphalst}{\DTLcleardb{alphalst}}{\DTLnewdb{alphalst}}%
+  % macro interna para adicionar itens
+  \NewDocumentCommand{\ai}{m}{%
+    \DTLnewrow{alphalst}%
+    \DTLnewdbentry{alphalst}{desc}{##1}%
+  }%
+}{%
+  % ordena alfabeticamente (case-sensitive → use \DTLsort* se preferir)
+  \DTLsort{desc}{alphalst}%
+  % imprime a lista já ordenada
   \begin{itemize}
-    \input{urllist.aux}
+    \DTLforeach*{alphalst}{\theitem=desc}{\item \theitem}
   \end{itemize}
 }
+
+
+\newcommand{\eurllistentry}[2]{\ai{\textbf{#2}: \url{#1}}}
+
+\newcommand{\theurllist}{
+  \immediate\closeout\urllistfile
+  \begin{alphaitemize}
+  \input{urllist.aux}    
+  \end{alphaitemize}
+}
+
+
 
